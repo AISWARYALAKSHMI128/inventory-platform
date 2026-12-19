@@ -28,11 +28,12 @@ public class ProductsController : ControllerBase
     public async Task<ActionResult<PagedResult<ProductDto>>> GetAll(
         [FromQuery] string? search,
         [FromQuery] int? categoryId,
+        [FromQuery] bool includeInactive = false,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         CancellationToken ct = default)
     {
-        var result = await _products.GetPagedAsync(search, categoryId, page, pageSize, ct);
+        var result = await _products.GetPagedAsync(search, categoryId,includeInactive, page, pageSize, ct);
         return Ok(result);
     }
 

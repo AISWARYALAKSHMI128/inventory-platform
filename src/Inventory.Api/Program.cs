@@ -1,3 +1,4 @@
+using Serilog;
 using FluentValidation;
 using Inventory.Api.Middleware;
 using Inventory.Infrastructure.Persistence;
@@ -5,6 +6,13 @@ using Microsoft.EntityFrameworkCore;
 using Inventory.Application.Abstractions;
 using Inventory.Application.Products;
 var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog((context, services, configuration) => configuration
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft.AspNetCore", Serilog.Events.LogEventLevel.Warning)
+    .MinimumLevel.Override("Microsoft.EntityFrameworkCore", Serilog.Events.LogEventLevel.Warning)
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .WriteTo.File("logs/inventory-.log", rollingInterval: RollingInterval.Day));
 
 // Add services to the container.
 builder.Services.AddDbContext<InventoryDbContext>(options =>
@@ -27,6 +35,7 @@ if (app.Environment.IsDevelopment())
     var db = scope.ServiceProvider.GetRequiredService<InventoryDbContext>();
     await DbSeeder.SeedAsync(db);
 }
+app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
 

@@ -497,3 +497,6 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Logs
+logs/

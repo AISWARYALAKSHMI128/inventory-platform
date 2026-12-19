@@ -28,13 +28,17 @@ public class ProductService
         p.ReorderQuantity,
         p.IsActive);
 
-    public async Task<PagedResult<ProductDto>> GetPagedAsync(
-        string? search, int? categoryId, int page, int pageSize, CancellationToken ct)
+        public async Task<PagedResult<ProductDto>> GetPagedAsync(
+        string? search, int? categoryId, bool includeInactive, int page, int pageSize, CancellationToken ct)
     {
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
         var query = _db.Products.AsNoTracking().AsQueryable();
+        if (!includeInactive)
+        {
+            query = query.Where(p => p.IsActive);
+        }
 
         if (!string.IsNullOrWhiteSpace(search))
         {
