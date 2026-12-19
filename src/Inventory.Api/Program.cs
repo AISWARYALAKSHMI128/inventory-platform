@@ -1,3 +1,5 @@
+using FluentValidation;
+using Inventory.Api.Middleware;
 using Inventory.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Inventory.Application.Abstractions;
@@ -12,6 +14,9 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<IInventoryDbContext>(sp => sp.GetRequiredService<InventoryDbContext>());
 builder.Services.AddScoped<ProductService>();
+builder.Services.AddValidatorsFromAssemblyContaining<ProductService>();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
@@ -22,7 +27,7 @@ if (app.Environment.IsDevelopment())
     var db = scope.ServiceProvider.GetRequiredService<InventoryDbContext>();
     await DbSeeder.SeedAsync(db);
 }
-
+app.UseExceptionHandler();
 app.UseHttpsRedirection();
 
 app.UseAuthorization();

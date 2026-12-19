@@ -67,4 +67,76 @@ public class ProductService
             .Select(ToDto)
             .FirstOrDefaultAsync(ct);
     }
+
+    public async Task<ProductDto> CreateAsync(CreateProductRequest request, CancellationToken ct)
+    {
+        var sku = request.Sku.Trim().ToUpperInvariant();
+
+        await EnsureCategoryExistsAsync(request.CategoryId, ct);
+
+        if (await _db.Products.AnyAsync(p => p.Sku == sku, ct))
+        {
+            throw new ConflictException($"A product with SKU '{sku}' already exists.");
+        }
+
+        var product = new Product
+        {
+            Sku = sku,
+            Name = request.Name.Trim(),
+            Description = CleanOptional(request.Description),
+            CategoryId = request.CategoryId,
+            UnitCost = request.UnitCost,
+            UnitPrice = request.UnitPrice,
+            ReorderPoint = request.ReorderPoint,
+            ReorderQuantity = request.ReorderQuantity
+        };
+
+        _db.Products.Add(product);
+        await _db.SaveChangesAsync(ct);
+
+        return (await GetByIdAsync(product.Id, ct))!;
+    }
+
+    public async Task<ProductDto> UpdateAsync(int id, UpdateProductRequest request, CancellationToken ct)
+    {
+        var product = await _db.Products.FirstOrDefaultAsync(p => p.Id == id, ct)
+            ?? throw new NotFoundException($"Product {id} was not found.");
+
+        await EnsureCategoryExistsAsync(request.CategoryId, ct);
+
+        product.Name = request.Name.Trim();
+        product.Description = CleanOptional(request.Description);
+        product.CategoryId = request.CategoryId;
+        product.UnitCost = request.UnitCost;
+        product.UnitPrice = request.UnitPrice;
+        product.ReorderPoint = request.ReorderPoint;
+        product.ReorderQuantity = request.ReorderQuantity;
+        product.IsActive = request.IsActive;
+
+        await _db.SaveChangesAsync(ct);
+
+        return (await GetByIdAsync(id, ct))!;
+    }
+
+    public async Task DeactivateAsync(int id, CancellationToken ct)
+    {
+        var product = await _db.Products.FirstOrDefaultAsync(p => p.Id == id, ct)
+            ?? throw new NotFoundException($"Product {id} was not found.");
+
+        product.IsActive = false;
+        await _db.SaveChangesAsync(ct);
+    }
+
+    private async Task EnsureCategoryExistsAsync(int categoryId, CancellationToken ct)
+    {
+        if (!await _db.Categories.AnyAsync(c => c.Id == categoryId, ct))
+        {
+            throw new BadRequestException($"Category {categoryId} does not exist.");
+        }
+    }
+
+    private static string? CleanOptional(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
 }
