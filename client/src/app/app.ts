@@ -1,12 +1,19 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
   templateUrl: './app.html',
+  styleUrl: './app.css'
 })
 export class App {
-  protected readonly title = signal('inventory-client');
+  private http = inject(HttpClient);
+  protected readonly status = signal('Checking API...');
+
+  constructor() {
+    this.http.get<{ status: string; time: string }>('/api/v1/health').subscribe({
+      next: r => this.status.set(`API says: ${r.status} at ${r.time}`),
+      error: () => this.status.set('API not reachable')
+    });
+  }
 }
