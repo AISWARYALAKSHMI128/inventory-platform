@@ -1,5 +1,7 @@
 using Inventory.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Inventory.Application.Abstractions;
+using Inventory.Application.Products;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -8,6 +10,8 @@ builder.Services.AddDbContext<InventoryDbContext>(options =>
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddScoped<IInventoryDbContext>(sp => sp.GetRequiredService<InventoryDbContext>());
+builder.Services.AddScoped<ProductService>();
 
 var app = builder.Build();
 

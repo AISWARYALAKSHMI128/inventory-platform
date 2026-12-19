@@ -1,9 +1,10 @@
+using Inventory.Application.Abstractions;
 using Inventory.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Inventory.Infrastructure.Persistence;
 
-public class InventoryDbContext : DbContext
+public class InventoryDbContext : DbContext, IInventoryDbContext
 {
     public InventoryDbContext(DbContextOptions<InventoryDbContext> options)
         : base(options)
