@@ -162,12 +162,13 @@ public static class DbSeeder
             {
                 var quantity = (int)(product.ReorderPoint * (0.5 + random.NextDouble() * 2.0) * locationShare[l]);
 
-                db.StockLevels.Add(new StockLevel
+                var level = new StockLevel
                 {
                     Product = product,
-                    Location = locations[l],
-                    QuantityOnHand = quantity
-                });
+                    Location = locations[l]
+                };
+                level.Apply(quantity);
+                db.StockLevels.Add(level);
 
                 db.StockMovements.Add(new StockMovement
                 {
